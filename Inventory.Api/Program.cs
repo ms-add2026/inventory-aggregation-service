@@ -1,5 +1,6 @@
 using Inventory.Clients;
 using System.Text.Json;  
+using Inventory.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +24,7 @@ builder.Services.AddHttpClient<IInventoryApiClient, InventoryApiClient>(
             ?? throw new InvalidOperationException("Missing API key."));
     });
 
+builder.Services.AddScoped<InventoryRetrievalService>();
 
 var app = builder.Build();
 
@@ -37,13 +39,18 @@ app.UseHttpsRedirection();
 
 
 app.MapGet("/debug/inventory", async (
-IInventoryApiClient client,
+InventoryRetrievalService retrievalService,
 CancellationToken cancellationToken) =>
 {
     try
     {
-        var page = await client.GetPageAsync(1, 25, cancellationToken);
-        return Results.Ok(page);
+        var records = await retrievalService.GetAllRecordsAsync(cancellationToken);
+
+        return Results.Ok(new
+        {
+            TotalRecords = records.Count,
+            Records = records
+        });
     }
     catch (HttpRequestException)
     {
@@ -55,6 +62,14 @@ CancellationToken cancellationToken) =>
     {
         return Results.Problem(
             "Invalid response from upstream inventory.",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (InvalidDataException ex)
+    {
+        app.Logger.LogError(ex, "Inventory retrieval validation failed");
+
+        return Results.Problem(
+            "Upstream inventory data failed validation.",
             statusCode: StatusCodes.Status502BadGateway);
     }
     catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
