@@ -1,0 +1,218 @@
+{
+  "url": "https://stg.prologmobile.com/api/records",
+  "runs_per_mode": 5,
+  "summary": {
+    "sequential": {
+      "run_classifications": {
+        "invalid": 5
+      },
+      "issue_occurrences": {
+        "request_error": 6,
+        "wrong_final_unique_count": 1
+      },
+      "runs_with_boundary_overlap": 1
+    },
+    "concurrent": {
+      "run_classifications": {
+        "invalid": 5
+      },
+      "issue_occurrences": {
+        "request_error": 5
+      },
+      "runs_with_boundary_overlap": 0
+    }
+  },
+  "runs": [
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 2,
+        "wrong_final_unique_count": 1
+      },
+      "examples": [
+        "Page 6: HTTP Error 429: Too Many Requests",
+        "Page 7: HTTP Error 429: Too Many Requests",
+        "Unique IDs: 125; metadata says 157"
+      ],
+      "boundary_ids": [
+        1025,
+        1075
+      ],
+      "unique_ids": 125,
+      "expected_records": 157,
+      "total_pages": 7,
+      "new_ids_per_page": {
+        "1": 25,
+        "2": 25,
+        "3": 25,
+        "4": 25,
+        "5": 25
+      },
+      "mode": "sequential",
+      "requests": 7,
+      "request_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        429,
+        429
+      ],
+      "latency_ms_avg": 223.4
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "sequential",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 247.3
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "sequential",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 218.5
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "sequential",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 219.8
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "sequential",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 234.7
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "concurrent",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 212.8
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "concurrent",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 236.9
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "concurrent",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 213.1
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "concurrent",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 218.1
+    },
+    {
+      "classification": "invalid",
+      "issues": {
+        "request_error": 1
+      },
+      "examples": [
+        "Page 1: HTTP Error 429: Too Many Requests"
+      ],
+      "boundary_ids": [],
+      "unique_ids": 0,
+      "mode": "concurrent",
+      "requests": 1,
+      "request_statuses": [
+        429
+      ],
+      "latency_ms_avg": 217.0
+    }
+  ]
+}
