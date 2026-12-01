@@ -26,6 +26,9 @@ builder.Services.AddHttpClient<IInventoryApiClient, InventoryApiClient>(
 
 builder.Services.AddScoped<InventoryRetrievalService>();
 
+builder.Services.Configure<InventoryRetryOptions>(
+    builder.Configuration.GetSection("InventoryRetry"));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
