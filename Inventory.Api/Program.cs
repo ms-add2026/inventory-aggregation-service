@@ -26,6 +26,8 @@ builder.Services.AddHttpClient<IInventoryApiClient, InventoryApiClient>(
 
 builder.Services.AddScoped<InventoryRetrievalService>();
 
+builder.Services.AddScoped<IInventoryAggregationService, InventoryAggregationService>();
+
 builder.Services.Configure<InventoryRetryOptions>(
     builder.Configuration.GetSection("InventoryRetry"));
 
@@ -83,6 +85,49 @@ CancellationToken cancellationToken) =>
     }
 });
 
+app.MapGet("/api/inventory/summary", async Task<IResult> (
+    InventoryRetrievalService retrievalService,
+    IInventoryAggregationService aggregationService,
+    ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        // Retrieve and validate the entire upstream dataset.
+        var records = await retrievalService.GetAllRecordsAsync(
+            cancellationToken);
+
+        logger.LogInformation(
+            "Retrieved {RecordCount} unique inventory records.",
+            records.Count);
+
+        // Aggregate only after complete retrieval succeeds.
+        var summary = aggregationService.Aggregate(records);
+
+        return Results.Ok(summary);
+    }
+    catch (InvalidDataException ex)
+    {
+        logger.LogError(ex,
+            "Invalid inventory data received from upstream API.");
+
+        return Results.Problem(
+            title: "Invalid upstream inventory data",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (HttpRequestException ex)
+    {
+        logger.LogError(ex,
+            "Failed to retrieve inventory from upstream API.");
+
+        return Results.Problem(
+            title: "Upstream inventory service unavailable",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+})
+.WithName("GetInventorySummary");
+
 
 app.Run();
 
+public partial class Program { }
