@@ -38,18 +38,13 @@ public class InventoryRetrievalServiceTests
 
         var fakeClient = new FakeInventoryApiClient(pages);
         var service = new InventoryRetrievalService(fakeClient);
-
         // Act
         var records = await service.GetAllRecordsAsync();
-
         // Assert: All records were retrieved.
         Assert.Equal(totalRecords, records.Count);
-
         // Assert: IDs are unique and ordered correctly.
         var expectedIds = Enumerable.Range(1001, totalRecords);
-
         Assert.Equal(expectedIds, records.Select(r => r.Id));
-
         // Assert: Every page was fetched exactly once.
         Assert.Equal(
             Enumerable.Range(1, totalPages),
@@ -76,11 +71,9 @@ public class InventoryRetrievalServiceTests
 
         // Act
         var records = await service.GetAllRecordsAsync();
-
         // Assert: The boundary duplicate is ignored.
         Assert.Equal(50, records.Count);
         Assert.Equal(50, records.Select(r => r.Id).Distinct().Count());
-
         Assert.Equal(
             Enumerable.Range(1001, 50),
             records.Select(r => r.Id));
@@ -92,7 +85,6 @@ public class InventoryRetrievalServiceTests
         // Arrange
         var page1 = CreatePage(1, 50, 2);
         var page2 = CreatePage(2, 50, 2);
-
         var duplicate = CopyRecord(page1.Records[^1]);
 
         // Same ID, different price: this is a data conflict.
@@ -101,7 +93,6 @@ public class InventoryRetrievalServiceTests
         page2.Records.Insert(0, duplicate);
 
         var service = CreateService(page1, page2);
-
         // Assert: Conflicting data must never be silently discarded.
         await Assert.ThrowsAsync<InvalidDataException>(
             () => service.GetAllRecordsAsync());

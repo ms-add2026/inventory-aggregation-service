@@ -7,13 +7,18 @@ namespace Inventory.Services;
 public sealed class InventoryRetrievalService
 {
     private const int PageSize = 25;
-    private const int MaxConcurrentRequests = 4;
+    private readonly int _maxConcurrentRequests;
 
     private readonly IInventoryApiClient _client;
 
-    public InventoryRetrievalService(IInventoryApiClient client)
+    public InventoryRetrievalService(
+        IInventoryApiClient client,
+        int maxConcurrentRequests = 4)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxConcurrentRequests);
+
         _client = client;
+        _maxConcurrentRequests = maxConcurrentRequests;
     }
 
     public async Task<IReadOnlyList<InventoryRecord>> GetAllRecordsAsync(
@@ -40,7 +45,7 @@ public sealed class InventoryRetrievalService
             Enumerable.Range(2, totalPages - 1),
             new ParallelOptions
             {
-                MaxDegreeOfParallelism = MaxConcurrentRequests,
+                MaxDegreeOfParallelism = _maxConcurrentRequests,
                 CancellationToken = cancellationToken
             },
             async (pageNumber, ct) =>
@@ -70,8 +75,7 @@ public sealed class InventoryRetrievalService
 
             int startIndex = 0;
 
-            // Accept one extra record ONLY when it is an identical
-            // allow that only if it's an exact copy.
+            // Allow one identical record overlapping adjacent page boundaries.
             if (page.Records.Count == expectedCount + 1)
             {
                 if (i == 0)

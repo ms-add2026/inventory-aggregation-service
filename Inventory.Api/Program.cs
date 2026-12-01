@@ -24,7 +24,10 @@ builder.Services.AddHttpClient<IInventoryApiClient, InventoryApiClient>(
             ?? throw new InvalidOperationException("Missing API key."));
     });
 
-builder.Services.AddScoped<InventoryRetrievalService>();
+builder.Services.AddScoped(sp =>
+    new InventoryRetrievalService(
+        sp.GetRequiredService<IInventoryApiClient>(),
+        builder.Configuration.GetValue<int>("InventoryRetrieval:MaxConcurrentRequests", 4)));
 
 builder.Services.AddScoped<IInventoryAggregationService, InventoryAggregationService>();
 
@@ -123,6 +126,22 @@ app.MapGet("/api/inventory/summary", async Task<IResult> (
         return Results.Problem(
             title: "Upstream inventory service unavailable",
             statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (JsonException ex)
+    {
+        logger.LogError(ex, "Invalid JSON received from upstream API.");
+
+        return Results.Problem(
+            title: "Malformed upstream inventory response",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+    catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+    {
+        logger.LogError(ex, "Upstream inventory request timed out.");
+
+        return Results.Problem(
+            title: "Upstream inventory request timed out",
+            statusCode: StatusCodes.Status504GatewayTimeout);
     }
 })
 .WithName("GetInventorySummary");
